@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Contato</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+        }
+        .form-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            max-width: 100%;
+        }
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .form-container input,
+        .form-container textarea,
+        .form-container select,
+        .form-container button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .form-container button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .form-container button:hover {
+            background-color: #45a049;
+        }
+        .form-container .error {
+            color: red;
+            font-size: 14px;
+        }
+        .form-container .message {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 16px;
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h2>Formulário de Contato</h2>
+        <form id="contactForm">
+            <input type="text" id="name" placeholder="Seu nome" required>
+            <input type="email" id="email" placeholder="Seu email" required>
+            <input type="text" id="phone" placeholder="Seu telefone" required>
+            
+            <!-- Seleção do assunto -->
+            <select id="subject" required>
+                <option value="">Selecione o assunto</option>
+                <option value="suporte">Suporte</option>
+                <option value="vendas">Vendas</option>
+                <option value="feedback">Feedback</option>
+                <option value="outro">Outro</option>
+            </select>
+            
+            <textarea id="message" placeholder="Sua mensagem" rows="4" required></textarea>
+            
+            <!-- Botões de envio e reset -->
+            <button type="submit">Enviar</button>
+            <button type="reset" onclick="resetForm()">Limpar</button>
+        </form>
+        
+        <div id="responseMessage" class="message">Mensagem enviada com sucesso! Obrigado pelo seu contato.</div>
+        <div id="errorMessages" class="error"></div>
+    </div>
+
+    <script>
+        // Função para aplicar a máscara de telefone
+        function formatPhoneNumber(input) {
+            input.value = input.value.replace(/\D/g, ''); // Remove todos os caracteres não numéricos
+            if (input.value.length <= 10) {
+                input.value = input.value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+            } else {
+                input.value = input.value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+            }
+        }
+
+        // Aplica a máscara de telefone ao campo de telefone
+        document.getElementById('phone').addEventListener('input', function() {
+            formatPhoneNumber(this);
+        });
+
+        // Função para validar o formulário
+        function validateForm() {
+            let errorMessages = [];
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const phone = document.getElementById("phone").value;
+            const subject = document.getElementById("subject").value;
+            const message = document.getElementById("message").value;
+
+            // Valida os campos obrigatórios
+            if (!name || !email || !phone || !subject || !message) {
+                errorMessages.push("Todos os campos são obrigatórios.");
+            }
+
+            // Valida o formato do e-mail
+            const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+            if (email && !emailPattern.test(email)) {
+                errorMessages.push("Por favor, insira um email válido.");
+            }
+
+            // Valida o número de telefone
+            if (phone && phone.length < 14) {
+                errorMessages.push("Por favor, insira um número de telefone válido.");
+            }
+
+            return errorMessages;
+        }
+
+        // Função que exibe a mensagem após o envio do formulário
+        document.getElementById("contactForm").addEventListener("submit", function(event) {
+            event.preventDefault(); // Previne o envio padrão do formulário
+
+            // Limpa mensagens de erro
+            document.getElementById("errorMessages").innerHTML = "";
+
+            // Validação do formulário
+            const errors = validateForm();
+            if (errors.length > 0) {
+                let errorHTML = "<ul>";
+                errors.forEach(function(error) {
+                    errorHTML += "<li>" + error + "</li>";
+                });
+                errorHTML += "</ul>";
+                document.getElementById("errorMessages").innerHTML = errorHTML;
+                return;
+            }
+
+            // Exibe a mensagem de sucesso
+            document.getElementById("responseMessage").style.display = "block";
+
+            // Exemplo de como pode-se exibir os dados no console
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const subject = document.getElementById("subject").value;
+            const message = document.getElementById("message").value;
+            const phone = document.getElementById("phone").value;
+
+            console.log("Nome:", name);
+            console.log("Email:", email);
+            console.log("Assunto:", subject);
+            console.log("Telefone:", phone);
+            console.log("Mensagem:", message);
+
+            // Opcional: Limpa o formulário
+            document.getElementById("contactForm").reset();
+        });
+
+        // Função de reset (limpar)
+        function resetForm() {
+            document.getElementById("responseMessage").style.display = "none";
+            document.getElementById("errorMessages").innerHTML = "";
+        }
+    </script>
+
+</body>
+</html>
